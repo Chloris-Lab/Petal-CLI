@@ -17,6 +17,7 @@ DEFAULT_SYSTEM_TEXT = (
 )
 
 STATE = {"model": None, "tok": None, "eos": None, "ctx": 512, "kind": None, "dev": "cpu", "lineage": ""}
+MAX_HISTORY = 4
 
 def format_conversation(messages):
     parts = []
@@ -35,8 +36,9 @@ def format_conversation(messages):
 def select_turns(messages):
     """What the model actually sees.
 
-    1.1 (digit32k) models were fine-tuned on two-turn conversations: they see the
-    system line, the last two answered exchanges and the current question.
+    1.1 (digit32k) models were fine-tuned on conversations of up to four turns: they
+    see the system line, the last four answered exchanges and the current question,
+    trimmed from the front to fit the context.
     1.0 lineages are single-turn: only the latest user message is sent.
     """
     if STATE.get("lineage") != "digit32k":
@@ -48,13 +50,13 @@ def select_turns(messages):
             system = m
         else:
             rest.append(m)
-    tail, assistants = [], 0
+    tail, users = [], 0
     for m in reversed(rest):
-        if (m.get("role") or "").lower() == "assistant":
-            assistants += 1
         tail.append(m)
-        if assistants >= 2:
-            break
+        if (m.get("role") or "").lower() == "user":
+            users += 1
+            if users > MAX_HISTORY:
+                break
     tail.reverse()
     return ([system] if system else []) + tail
 
