@@ -63,7 +63,7 @@ def with_system(messages):
         return messages
     if any((m.get("role") or "").lower() == "system" for m in messages):
         return messages
-    today = date.today().strftime("%b %d, %Y")
+    today = date.today().isoformat()
     return [{"role": "system", "content": f"Today is {today}.\n\n{DEFAULT_SYSTEM_TEXT}"}] + list(messages or [])
 
 def fit_ids(tok, messages, ctx):
