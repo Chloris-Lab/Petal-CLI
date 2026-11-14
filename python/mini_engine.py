@@ -11,7 +11,7 @@ def log(*a):
     print(*a, file=sys.stderr, flush=True)
 
 DEFAULT_SYSTEM_TEXT = (
-    "You are Mini, a small AI assistant. Answer briefly and directly. "
+    "You are Petal, a small AI assistant. Answer briefly and directly. "
     "When a list helps, write it as a short markdown list. "
     "You can do basic arithmetic."
 )
@@ -108,8 +108,12 @@ def load_native(model_dir: Path, device: str):
             "(uv run -- python Mini-CLI/python/mini_engine.py) or set PYTHONPATH to mini-llm/src. "
             f"({e})"
         )
+    import re
     dev = resolve_device(device if device else "auto")
-    cands = sorted(model_dir.glob("mini-llm-assistant-*.pt"))
+    cands = sorted(model_dir.glob("petal-*-*M.pt"))
+    cands = [c for c in cands if re.fullmatch(r"petal-[0-9]+(?:\.[0-9]+)*-[0-9]+M\.pt", c.name)]
+    if not cands:
+        cands = sorted(model_dir.glob("mini-llm-assistant-*.pt"))
     cands = [c for c in cands if not c.name.endswith(".state.pt")]
     if cands:
         ckpt = max(cands, key=lambda p: p.stat().st_mtime)
