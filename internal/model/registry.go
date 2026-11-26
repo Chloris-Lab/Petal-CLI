@@ -95,7 +95,7 @@ func (r *Registry) Resolve(idOrPath string) (string, error) {
 	candidate := filepath.Join(r.Dir, idOrPath)
 	st, err := os.Stat(candidate)
 	if err != nil || !st.IsDir() {
-		return "", fmt.Errorf("model %q is not installed.\nInstall it with: mini models pull %s", idOrPath, idOrPath)
+		return "", fmt.Errorf("model %q is not installed.\nInstall it with: petal models pull %s", idOrPath, idOrPath)
 	}
 	return candidate, nil
 }

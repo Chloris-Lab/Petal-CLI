@@ -4,8 +4,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Mini-llm-lab/Mini-CLI/internal/config"
+	"github.com/Chloris-Lab/Petal-CLI/internal/config"
 )
+
+func TestRootName(t *testing.T) {
+	root := NewRootCmd(config.Defaults())
+	if root.Name() != "petal" {
+		t.Fatalf("got %q", root.Name())
+	}
+}
 
 func TestRootHasExpectedCommands(t *testing.T) {
 	root := NewRootCmd(config.Defaults())

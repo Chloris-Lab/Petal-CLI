@@ -54,7 +54,7 @@ func TestResolveMissingGivesHelpfulError(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error")
 	}
-	want := "mini models pull nope"
+	want := "petal models pull nope"
 	if got := err.Error(); len(got) == 0 || !contains(got, want) {
 		t.Fatalf("error should mention %q, got %q", want, got)
 	}

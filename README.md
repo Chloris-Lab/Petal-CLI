@@ -1,20 +1,20 @@
-# Mini CLI (`mini`)
+# Petal CLI
 
-Go CLI to download, manage and chat with Mini locally. No account, no API key, no
+Go CLI to download, manage and chat with Petal locally. No account, no API key, no
 remote backend for inference.
 
-- `mini chat` — interactive conversation (Bubble Tea). Works offline once the model is
+- `petal chat` — interactive conversation (Bubble Tea). Works offline once the model is
   installed.
-- `mini run "prompt"` — single prompt, stdout = answer, stderr = diagnostics
+- `petal run "prompt"` — single prompt, stdout = answer, stderr = diagnostics
   (scriptable).
-- `mini models list | info | pull` — local registry, sha256 verification, atomic
+- `petal models list | info | pull` — local registry, sha256 verification, atomic
   install.
 
-Real inference is done by `python/mini_engine.py` (PyTorch + `mini_llm`), spawned as a
+Real inference is done by `python/petal_engine.py` (PyTorch + `mini_llm`), spawned as a
 child process over JSON lines on stdio. The Go binary never reimplements the network
 and never converts weights blindly.
 
-**Full documentation: [Mini-CLI documentation](https://github.com/Chloris-Lab/Documentation/tree/main/Mini-CLI)**
+**Full documentation: [Petal CLI documentation](https://github.com/Chloris-Lab/Documentation/tree/main/Petal-CLI)**
 
 ## Quickstart
 
@@ -31,17 +31,22 @@ Prerequisites:
   [Mini-LLM](../Mini-LLM).
 
 ```
-cd Mini-CLI
-go build -o mini ./cmd/mini
-./mini --help
+cd Petal-CLI
+go build -o petal ./cmd/petal
+./petal --help
 
 # mock (no model needed)
-./mini run --mock "Hello"
+./petal run --mock "Hello"
 
 # real local model (the engine and python are auto-detected from ../Mini-LLM)
-./mini run --model ../Mini-LLM/models/16k "What is 2+2?" --max-tokens 32
-./mini chat --model ../Mini-LLM/models/16k
+./petal run --model ../Mini-LLM/models/digit32k/150M "What is 2+2?" --max-tokens 32
+./petal chat --model ../Mini-LLM/models/digit32k/150M
 ```
 
+Configuration uses `PETAL_*` variables (`PETAL_PYTHON`, `PETAL_ENGINE_PATH`,
+`PETAL_MODELS_DIR`, `PETAL_DEFAULT_MODEL`, `PETAL_CONFIG`) under
+`~/Library/Application Support/petal/` on macOS. The previous `MINI_*` variables and
+`mini/` paths are still accepted as a fallback.
+
 Usage, configuration file, paths, inference details and model storage live in the
-[documentation](https://github.com/Chloris-Lab/Documentation/tree/main/Mini-CLI).
+[documentation](https://github.com/Chloris-Lab/Documentation/tree/main/Petal-CLI).

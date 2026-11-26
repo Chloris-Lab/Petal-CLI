@@ -104,8 +104,8 @@ def load_native(model_dir: Path, device: str):
         from mini_llm.config import resolve_device
     except ImportError as e:
         raise RuntimeError(
-            "mini_llm not importable. Run with MINI_PYTHON pointing at the Mini-LLM uv venv "
-            "(uv run -- python Mini-CLI/python/mini_engine.py) or set PYTHONPATH to mini-llm/src. "
+            "mini_llm not importable. Run with PETAL_PYTHON pointing at the Mini-LLM uv venv "
+            "(uv run -- python Petal-CLI/python/petal_engine.py) or set PYTHONPATH to Mini-LLM/src. "
             f"({e})"
         )
     import re

@@ -9,8 +9,8 @@ import (
 	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/Mini-llm-lab/Mini-CLI/internal/chat"
-	"github.com/Mini-llm-lab/Mini-CLI/internal/inference"
+	"github.com/Chloris-Lab/Petal-CLI/internal/chat"
+	"github.com/Chloris-Lab/Petal-CLI/internal/inference"
 )
 
 type answerMsg struct {
@@ -31,7 +31,7 @@ type Model struct {
 
 func New(title string, conv *chat.Conversation) Model {
 	ti := textinput.New()
-	ti.Placeholder = "Ask Mini…  (/reset, /quit)"
+	ti.Placeholder = "Ask Petal…  (/reset, /quit)"
 	ti.Focus()
 	ti.CharLimit = 2000
 

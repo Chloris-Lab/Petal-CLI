@@ -1,4 +1,4 @@
-module github.com/Mini-llm-lab/Mini-CLI
+module github.com/Chloris-Lab/Petal-CLI
 
 go 1.27.1
 

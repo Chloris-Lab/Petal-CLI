@@ -3,7 +3,7 @@ package chat
 import (
 	"testing"
 
-	"github.com/Mini-llm-lab/Mini-CLI/internal/inference"
+	"github.com/Chloris-Lab/Petal-CLI/internal/inference"
 )
 
 type recordingGenerator struct {

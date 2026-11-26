@@ -12,11 +12,11 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/spf13/cobra"
 
-	"github.com/Mini-llm-lab/Mini-CLI/internal/chat"
-	"github.com/Mini-llm-lab/Mini-CLI/internal/config"
-	"github.com/Mini-llm-lab/Mini-CLI/internal/inference"
-	"github.com/Mini-llm-lab/Mini-CLI/internal/model"
-	"github.com/Mini-llm-lab/Mini-CLI/internal/tui"
+	"github.com/Chloris-Lab/Petal-CLI/internal/chat"
+	"github.com/Chloris-Lab/Petal-CLI/internal/config"
+	"github.com/Chloris-Lab/Petal-CLI/internal/inference"
+	"github.com/Chloris-Lab/Petal-CLI/internal/model"
+	"github.com/Chloris-Lab/Petal-CLI/internal/tui"
 )
 
 func Execute() error {
@@ -31,9 +31,9 @@ func Execute() error {
 
 func NewRootCmd(cfg config.Config) *cobra.Command {
 	root := &cobra.Command{
-		Use:   "mini",
-		Short: "Mini: run a small language model locally",
-		Long: `Mini CLI — download, manage and chat with a small local model.
+		Use:   "petal",
+		Short: "Petal: run a small language model locally",
+		Long: `Petal CLI — download, manage and chat with a small local model.
 
 Inference runs offline once model files are installed. No account, no API key.`,
 		SilenceUsage:  true,
@@ -53,23 +53,26 @@ func resolveGenerator(cfg config.Config, modelFlag string, useMock bool) (infere
 		idOrPath = cfg.DefaultModel
 	}
 	if idOrPath == "" {
-		return nil, "", func() {}, fmt.Errorf("no model configured.\nInstall one with: mini models pull <id>\nOr point at a directory: mini chat --model ./path/to/model")
+		return nil, "", func() {}, fmt.Errorf("no model configured.\nInstall one with: petal models pull <id>\nOr point at a directory: petal chat --model ./path/to/model")
 	}
 	dir, err := reg.Resolve(idOrPath)
 	if err != nil {
 		return nil, "", func() {}, err
 	}
-	pythonBin := os.Getenv("MINI_PYTHON")
+	pythonBin := os.Getenv("PETAL_PYTHON")
+	if pythonBin == "" {
+		pythonBin = os.Getenv("MINI_PYTHON")
+	}
 	enginePath := cfg.EnginePath
 	gen, err := inference.NewLocalGenerator(dir, enginePath, pythonBin)
 	if err != nil {
-		return nil, "", func() {}, fmt.Errorf("cannot start local engine: %w\nTried python=%q. Fix: export MINI_PYTHON=<mini-llm venv python> (e.g. ../mini-llm/.venv/bin/python)%s", err, inference.ResolvePythonBin(), engineHint())
+		return nil, "", func() {}, fmt.Errorf("cannot start local engine: %w\nTried python=%q. Fix: export PETAL_PYTHON=<Mini-LLM venv python> (e.g. ../Mini-LLM/.venv/bin/python)%s", err, inference.ResolvePythonBin(), engineHint())
 	}
 	return gen, dir, func() { _ = gen.Close() }, nil
 }
 
 func engineHint() string {
-	return " (see Mini-CLI README: pip install torch tokenizers transformers, or uv sync in Mini-LLM)"
+	return " (see Petal-CLI README: pip install torch tokenizers transformers, or uv sync in Mini-LLM)"
 }
 
 func generationOptions(cfg config.Config, maxTokens int, temperature float64) inference.GenerationOptions {
@@ -108,7 +111,7 @@ func newChatCmd(cfg config.Config) *cobra.Command {
 			}
 			opts := generationOptions(cfg, maxTokens, temperature)
 			conv := chat.New(gen, opts)
-			title := fmt.Sprintf("Mini [%s]  (T=%.2g, max_tokens=%d)", filepath.Base(label), opts.Temperature, opts.MaxTokens)
+			title := fmt.Sprintf("Petal [%s]  (T=%.2g, max_tokens=%d)", filepath.Base(label), opts.Temperature, opts.MaxTokens)
 			p := tea.NewProgram(tui.New(title, conv), tea.WithAltScreen())
 			_, err = p.Run()
 			return err
@@ -174,7 +177,7 @@ func newModelsListCmd(cfg config.Config) *cobra.Command {
 				return err
 			}
 			if len(list) == 0 {
-				fmt.Printf("No models installed in %s\nInstall one with: mini models pull <id>\n", cfg.ModelsDir)
+				fmt.Printf("No models installed in %s\nInstall one with: petal models pull <id>\n", cfg.ModelsDir)
 				return nil
 			}
 			for _, m := range list {

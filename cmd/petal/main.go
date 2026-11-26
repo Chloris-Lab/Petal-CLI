@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/Mini-llm-lab/Mini-CLI/internal/cli"
+	"github.com/Chloris-Lab/Petal-CLI/internal/cli"
 )
 
 func main() {
