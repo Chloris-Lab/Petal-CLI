@@ -25,45 +25,62 @@ func Defaults() Config {
 	}
 }
 
+func env(names ...string) string {
+	for _, name := range names {
+		if v := os.Getenv(name); v != "" {
+			return v
+		}
+	}
+	return ""
+}
+
 func DefaultModelsDir() string {
-	if v := os.Getenv("MINI_MODELS_DIR"); v != "" {
+	if v := env("PETAL_MODELS_DIR", "MINI_MODELS_DIR"); v != "" {
 		return v
 	}
 	home, _ := os.UserHomeDir()
 	switch runtime.GOOS {
 	case "darwin":
-		return filepath.Join(home, "Library", "Application Support", "mini", "models")
+		return filepath.Join(home, "Library", "Application Support", "petal", "models")
 	case "windows":
 		if appdata := os.Getenv("APPDATA"); appdata != "" {
-			return filepath.Join(appdata, "mini", "models")
+			return filepath.Join(appdata, "petal", "models")
 		}
-		return filepath.Join(home, "AppData", "Roaming", "mini", "models")
+		return filepath.Join(home, "AppData", "Roaming", "petal", "models")
 	default:
 		if xdg := os.Getenv("XDG_DATA_HOME"); xdg != "" {
-			return filepath.Join(xdg, "mini", "models")
+			return filepath.Join(xdg, "petal", "models")
 		}
-		return filepath.Join(home, ".local", "share", "mini", "models")
+		return filepath.Join(home, ".local", "share", "petal", "models")
 	}
 }
 
 func ConfigFilePath() string {
-	if v := os.Getenv("MINI_CONFIG"); v != "" {
+	if v := env("PETAL_CONFIG", "MINI_CONFIG"); v != "" {
 		return v
 	}
+	return configFilePathFor("petal")
+}
+
+func legacyConfigFilePath() string {
+	return configFilePathFor("mini")
+}
+
+func configFilePathFor(name string) string {
 	home, _ := os.UserHomeDir()
 	switch runtime.GOOS {
 	case "darwin":
-		return filepath.Join(home, "Library", "Application Support", "mini", "config.json")
+		return filepath.Join(home, "Library", "Application Support", name, "config.json")
 	case "windows":
 		if appdata := os.Getenv("APPDATA"); appdata != "" {
-			return filepath.Join(appdata, "mini", "config.json")
+			return filepath.Join(appdata, name, "config.json")
 		}
-		return filepath.Join(home, "AppData", "Roaming", "mini", "config.json")
+		return filepath.Join(home, "AppData", "Roaming", name, "config.json")
 	default:
 		if xdg := os.Getenv("XDG_CONFIG_HOME"); xdg != "" {
-			return filepath.Join(xdg, "mini", "config.json")
+			return filepath.Join(xdg, name, "config.json")
 		}
-		return filepath.Join(home, ".config", "mini", "config.json")
+		return filepath.Join(home, ".config", name, "config.json")
 	}
 }
 
@@ -71,6 +88,12 @@ func Load() (Config, error) {
 	cfg := Defaults()
 	path := ConfigFilePath()
 	data, err := os.ReadFile(path)
+	if os.IsNotExist(err) && path == configFilePathFor("petal") {
+		legacy := legacyConfigFilePath()
+		if legacyData, legacyErr := os.ReadFile(legacy); legacyErr == nil {
+			path, data, err = legacy, legacyData, nil
+		}
+	}
 	if err != nil {
 		if os.IsNotExist(err) {
 			return applyEnv(cfg), nil
@@ -93,13 +116,13 @@ func Load() (Config, error) {
 }
 
 func applyEnv(cfg Config) Config {
-	if v := os.Getenv("MINI_MODELS_DIR"); v != "" {
+	if v := env("PETAL_MODELS_DIR", "MINI_MODELS_DIR"); v != "" {
 		cfg.ModelsDir = v
 	}
-	if v := os.Getenv("MINI_DEFAULT_MODEL"); v != "" {
+	if v := env("PETAL_DEFAULT_MODEL", "MINI_DEFAULT_MODEL"); v != "" {
 		cfg.DefaultModel = v
 	}
-	if v := os.Getenv("MINI_ENGINE_PATH"); v != "" {
+	if v := env("PETAL_ENGINE_PATH", "MINI_ENGINE_PATH"); v != "" {
 		cfg.EnginePath = v
 	}
 	return cfg
