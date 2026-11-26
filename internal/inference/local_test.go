@@ -73,6 +73,14 @@ func TestLocalGeneratorRequiresModelDir(t *testing.T) {
 }
 
 func TestResolveEnginePathEnvMissing(t *testing.T) {
+	t.Setenv("PETAL_ENGINE_PATH", "/definitely/not/here.py")
+	if _, err := ResolveEnginePath(); err == nil {
+		t.Fatal("expected error")
+	}
+}
+
+func TestResolveEnginePathLegacyEnvFallback(t *testing.T) {
+	t.Setenv("PETAL_ENGINE_PATH", "")
 	t.Setenv("MINI_ENGINE_PATH", "/definitely/not/here.py")
 	if _, err := ResolveEnginePath(); err == nil {
 		t.Fatal("expected error")

@@ -66,6 +66,15 @@ func NewLocalGenerator(modelDir, enginePath, pythonBin string) (*LocalGenerator,
 	return g, nil
 }
 
+func firstEnv(names ...string) string {
+	for _, name := range names {
+		if v := os.Getenv(name); v != "" {
+			return v
+		}
+	}
+	return ""
+}
+
 func (g *LocalGenerator) start() error {
 	g.cmd = exec.Command(g.pythonBin, g.enginePath)
 	env := os.Environ()
@@ -177,7 +186,7 @@ func (g *LocalGenerator) Close() error {
 }
 
 func ResolvePythonBin() string {
-	if p := os.Getenv("MINI_PYTHON"); p != "" {
+	if p := firstEnv("PETAL_PYTHON", "MINI_PYTHON"); p != "" {
 		return p
 	}
 	for _, c := range candidateVenvPythons() {
@@ -265,22 +274,30 @@ func prependPythonPath(env []string, src string) []string {
 }
 
 func ResolveEnginePath() (string, error) {
-	if p := os.Getenv("MINI_ENGINE_PATH"); p != "" {
+	if p := firstEnv("PETAL_ENGINE_PATH", "MINI_ENGINE_PATH"); p != "" {
 		if _, statErr := os.Stat(p); statErr == nil {
 			return p, nil
 		} else {
-			return "", fmt.Errorf("MINI_ENGINE_PATH %q not found: %w", p, statErr)
+			return "", fmt.Errorf("PETAL_ENGINE_PATH %q not found: %w", p, statErr)
 		}
 	}
 	candidates := []string{}
 	if exe, err := os.Executable(); err == nil {
 		candidates = append(candidates,
+			filepath.Join(filepath.Dir(exe), "petal_engine.py"),
+			filepath.Join(filepath.Dir(exe), "python", "petal_engine.py"),
+			filepath.Join(filepath.Dir(exe), "..", "python", "petal_engine.py"),
+			filepath.Join(filepath.Dir(exe), "..", "..", "python", "petal_engine.py"),
 			filepath.Join(filepath.Dir(exe), "mini_engine.py"),
+			filepath.Join(filepath.Dir(exe), "python", "mini_engine.py"),
 			filepath.Join(filepath.Dir(exe), "..", "python", "mini_engine.py"),
 			filepath.Join(filepath.Dir(exe), "..", "..", "python", "mini_engine.py"),
 		)
 	}
 	candidates = append(candidates,
+		"python/petal_engine.py",
+		"Petal-CLI/python/petal_engine.py",
+		"../Petal-CLI/python/petal_engine.py",
 		"python/mini_engine.py",
 		"Mini-CLI/python/mini_engine.py",
 		"../Mini-CLI/python/mini_engine.py",
@@ -291,5 +308,5 @@ func ResolveEnginePath() (string, error) {
 			return abs, nil
 		}
 	}
-	return "", fmt.Errorf("mini_engine.py not found (set MINI_ENGINE_PATH). Searched near the mini binary and ./python/mini_engine.py")
+	return "", fmt.Errorf("petal_engine.py not found (set PETAL_ENGINE_PATH). Searched near the petal binary and ./python/petal_engine.py")
 }
