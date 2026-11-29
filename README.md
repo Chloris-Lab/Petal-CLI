@@ -10,7 +10,7 @@ remote backend for inference.
 - `petal models list | info | pull` — local registry, sha256 verification, atomic
   install.
 
-Real inference is done by `python/petal_engine.py` (PyTorch + `mini_llm`), spawned as a
+Real inference is done by `python/petal_engine.py` (PyTorch + `petal`, legacy `mini_llm` alias), spawned as a
 child process over JSON lines on stdio. The Go binary never reimplements the network
 and never converts weights blindly.
 
@@ -21,14 +21,14 @@ and never converts weights blindly.
 Prerequisites:
 
 - Go >= 1.22 (tested with 1.27.1).
-- Python 3.11+ with the `Mini-LLM` venv for real inference:
+- Python 3.11+ with the `Petal` venv for real inference:
   ```
-  cd ../Mini-LLM
+  cd ../Petal
   uv sync
   ```
 - Model files: native `models/<dir>/` (`*.pt` + `tok.json`) or an HF export
   (`config.json` + `model.safetensors` + `tokenizer.json`), both produced by
-  [Mini-LLM](../Mini-LLM).
+  [Petal](../Petal).
 
 ```
 cd Petal-CLI
@@ -38,9 +38,9 @@ go build -o petal ./cmd/petal
 # mock (no model needed)
 ./petal run --mock "Hello"
 
-# real local model (the engine and python are auto-detected from ../Mini-LLM)
-./petal run --model ../Mini-LLM/models/digit32k/150M "What is 2+2?" --max-tokens 32
-./petal chat --model ../Mini-LLM/models/digit32k/150M
+# real local model (the engine and python are auto-detected from ../Petal)
+./petal run --model ../Petal/models/digit32k/150M "What is 2+2?" --max-tokens 32
+./petal chat --model ../Petal/models/digit32k/150M
 ```
 
 Configuration uses `PETAL_*` variables (`PETAL_PYTHON`, `PETAL_ENGINE_PATH`,

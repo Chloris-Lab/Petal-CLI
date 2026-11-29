@@ -78,7 +78,7 @@ func firstEnv(names ...string) string {
 func (g *LocalGenerator) start() error {
 	g.cmd = exec.Command(g.pythonBin, g.enginePath)
 	env := os.Environ()
-	if src := findMiniLLMSrc(g.enginePath); src != "" {
+	if src := findPetalSrc(g.enginePath); src != "" {
 		env = prependPythonPath(env, src)
 	}
 	g.cmd.Env = env
@@ -206,27 +206,36 @@ func candidateVenvPythons() []string {
 	}
 	if exe, err := os.Executable(); err == nil {
 		d := filepath.Dir(exe)
+		add(filepath.Join(d, "..", "Petal", ".venv", "bin", "python"))
+		add(filepath.Join(d, "..", "..", "Petal", ".venv", "bin", "python"))
 		add(filepath.Join(d, "..", "Mini-LLM", ".venv", "bin", "python"))
 		add(filepath.Join(d, "..", "..", "Mini-LLM", ".venv", "bin", "python"))
 		add(filepath.Join(d, "..", "..", "Mini", "Mini-LLM", ".venv", "bin", "python"))
 	}
 	if cwd, err := os.Getwd(); err == nil {
+		add(filepath.Join(cwd, "..", "Petal", ".venv", "bin", "python"))
+		add(filepath.Join(cwd, "Petal", ".venv", "bin", "python"))
 		add(filepath.Join(cwd, "..", "Mini-LLM", ".venv", "bin", "python"))
 		add(filepath.Join(cwd, "Mini-LLM", ".venv", "bin", "python"))
 		add(filepath.Join(cwd, "..", "Mini", "Mini-LLM", ".venv", "bin", "python"))
+		add(filepath.Join(cwd, "..", "Petal", ".venv", "bin", "python3"))
 		add(filepath.Join(cwd, "..", "Mini-LLM", ".venv", "bin", "python3"))
 	}
 	if home, err := os.UserHomeDir(); err == nil {
+		add(filepath.Join(home, "Projets", "petal", "Petal", ".venv", "bin", "python"))
+		add(filepath.Join(home, "Projets", "petal", "Mini-LLM", ".venv", "bin", "python"))
 		add(filepath.Join(home, "Projets", "Mini", "mini-llm", ".venv", "bin", "python"))
 	}
 	return out
 }
 
-func findMiniLLMSrc(enginePath string) string {
+func findPetalSrc(enginePath string) string {
 	candidates := []string{}
 	if enginePath != "" {
 		abs, _ := filepath.Abs(enginePath)
 		candidates = append(candidates,
+			filepath.Join(filepath.Dir(abs), "..", "..", "Petal", "src"),
+			filepath.Join(filepath.Dir(abs), "..", "Petal", "src"),
 			filepath.Join(filepath.Dir(abs), "..", "..", "Mini-LLM", "src"),
 			filepath.Join(filepath.Dir(abs), "..", "Mini-LLM", "src"),
 		)
@@ -234,22 +243,33 @@ func findMiniLLMSrc(enginePath string) string {
 	if exe, err := os.Executable(); err == nil {
 		d := filepath.Dir(exe)
 		candidates = append(candidates,
+			filepath.Join(d, "..", "Petal", "src"),
+			filepath.Join(d, "..", "..", "Petal", "src"),
 			filepath.Join(d, "..", "Mini-LLM", "src"),
 			filepath.Join(d, "..", "..", "Mini-LLM", "src"),
 		)
 	}
 	if cwd, err := os.Getwd(); err == nil {
 		candidates = append(candidates,
+			filepath.Join(cwd, "..", "Petal", "src"),
+			filepath.Join(cwd, "Petal", "src"),
 			filepath.Join(cwd, "..", "Mini-LLM", "src"),
 			filepath.Join(cwd, "Mini-LLM", "src"),
 			filepath.Join(cwd, "..", "Mini", "Mini-LLM", "src"),
 		)
 	}
 	if home, err := os.UserHomeDir(); err == nil {
-		candidates = append(candidates, filepath.Join(home, "Projets", "Mini", "Mini-LLM", "src"))
+		candidates = append(candidates,
+			filepath.Join(home, "Projets", "petal", "Petal", "src"),
+			filepath.Join(home, "Projets", "Mini", "Mini-LLM", "src"),
+		)
 	}
 	for _, c := range candidates {
 		clean := filepath.Clean(c)
+		petalSrc := filepath.Join(clean, "petal")
+		if st, err := os.Stat(petalSrc); err == nil && st.IsDir() {
+			return clean
+		}
 		if st, err := os.Stat(filepath.Join(clean, "mini_llm")); err == nil && st.IsDir() {
 			return clean
 		}

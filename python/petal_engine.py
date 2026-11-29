@@ -100,14 +100,18 @@ def detect_model_dir(d: Path):
 
 def load_native(model_dir: Path, device: str):
     try:
-        from mini_llm.checkpoints import load_model, load_tokenizer
-        from mini_llm.config import resolve_device
-    except ImportError as e:
-        raise RuntimeError(
-            "mini_llm not importable. Run with PETAL_PYTHON pointing at the Mini-LLM uv venv "
-            "(uv run -- python Petal-CLI/python/petal_engine.py) or set PYTHONPATH to Mini-LLM/src. "
-            f"({e})"
-        )
+        from petal.checkpoints import load_model, load_tokenizer
+        from petal.config import resolve_device
+    except ImportError:
+        try:
+            from mini_llm.checkpoints import load_model, load_tokenizer
+            from mini_llm.config import resolve_device
+        except ImportError as e:
+            raise RuntimeError(
+                "petal not importable. Run with PETAL_PYTHON pointing at the Petal uv venv "
+                "(uv run -- python Petal-CLI/python/petal_engine.py) or set PYTHONPATH to Petal/src. "
+                f"({e})"
+            )
     import re
     dev = resolve_device(device if device else "auto")
     cands = sorted(model_dir.glob("petal-*-*M.pt"))

@@ -66,13 +66,13 @@ func resolveGenerator(cfg config.Config, modelFlag string, useMock bool) (infere
 	enginePath := cfg.EnginePath
 	gen, err := inference.NewLocalGenerator(dir, enginePath, pythonBin)
 	if err != nil {
-		return nil, "", func() {}, fmt.Errorf("cannot start local engine: %w\nTried python=%q. Fix: export PETAL_PYTHON=<Mini-LLM venv python> (e.g. ../Mini-LLM/.venv/bin/python)%s", err, inference.ResolvePythonBin(), engineHint())
+		return nil, "", func() {}, fmt.Errorf("cannot start local engine: %w\nTried python=%q. Fix: export PETAL_PYTHON=<Petal venv python> (e.g. ../Petal/.venv/bin/python)%s", err, inference.ResolvePythonBin(), engineHint())
 	}
 	return gen, dir, func() { _ = gen.Close() }, nil
 }
 
 func engineHint() string {
-	return " (see Petal-CLI README: pip install torch tokenizers transformers, or uv sync in Mini-LLM)"
+	return " (see Petal-CLI README: pip install torch tokenizers transformers, or uv sync in Petal)"
 }
 
 func generationOptions(cfg config.Config, maxTokens int, temperature float64) inference.GenerationOptions {
